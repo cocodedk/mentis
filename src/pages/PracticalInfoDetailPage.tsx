@@ -1,7 +1,7 @@
 import { useParams } from 'react-router-dom'
 import { Container, Section } from '@/components/layout'
 import { Accordion } from '@/components/ui'
-import { getPracticalInfoBySlug } from '@/data/practicalInfo'
+import { getPracticalInfoBySlug, type PracticalInfoItem } from '@/data/practicalInfo'
 import { useSEO } from '@/hooks/useSEO'
 import {
   generateFAQPageSchema,
@@ -23,6 +23,10 @@ export default function PracticalInfoDetailPage() {
     return <NotFound />
   }
 
+  return <PracticalInfoDetailContent item={item} />
+}
+
+function PracticalInfoDetailContent({ item }: { item: PracticalInfoItem }) {
   // Use FAQPage schema if item has accordions, otherwise Article schema
   const faqSchema = generateFAQPageSchema(item)
   const articleSchema = !faqSchema ? generateArticleSchema(item) : null

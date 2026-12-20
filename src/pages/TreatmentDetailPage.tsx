@@ -2,7 +2,7 @@ import { useParams, Link } from 'react-router-dom'
 import { Button } from '@/components/ui'
 import { Container, Section } from '@/components/layout'
 import { TreatmentDetail } from '@/components/sections/TreatmentDetail'
-import { getTreatmentBySlug, type Slug } from '@/data/treatments'
+import { getTreatmentBySlug, type Slug, type Treatment } from '@/data/treatments'
 import { useSEO } from '@/hooks/useSEO'
 import {
   generateMedicalProcedureSchema,
@@ -22,6 +22,10 @@ export default function TreatmentDetailPage() {
     return <NotFound />
   }
 
+  return <TreatmentDetailContent treatment={treatment} />
+}
+
+function TreatmentDetailContent({ treatment }: { treatment: Treatment }) {
   useSEO({
     metadata: {
       title: `${treatment.title} - Mentis Neuropsykiatrisk Klinik`,

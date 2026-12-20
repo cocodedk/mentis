@@ -1,14 +1,16 @@
 import '@testing-library/jest-dom'
 import { cleanup } from '@testing-library/react'
 import { afterEach, vi } from 'vitest'
+import {
+  getMockIntersectionObserver,
+  type MockIntersectionObserverClass,
+} from './intersectionObserverMock'
 
 // Cleanup after each test
 afterEach(() => {
   cleanup()
   // Reset IntersectionObserver instances
-  if (typeof (globalThis.IntersectionObserver as any).reset === 'function') {
-    ;(globalThis.IntersectionObserver as any).reset()
-  }
+  getMockIntersectionObserver().reset()
 })
 
 // Mock IntersectionObserver
@@ -20,7 +22,7 @@ let intersectionObserverInstances: Array<{
   disconnect: () => void
 }> = []
 
-;(globalThis as any).IntersectionObserver = class IntersectionObserver {
+globalThis.IntersectionObserver = class MockIntersectionObserver {
   callback: IntersectionObserverCallback
   element: Element | null = null
   observe: (element: Element) => void
@@ -37,7 +39,7 @@ let intersectionObserverInstances: Array<{
         // Store instance for manual triggering
         intersectionObserverInstances.push(instance)
       }),
-      unobserve: vi.fn((_element: Element) => {
+      unobserve: vi.fn(() => {
         instance.element = null
       }),
       disconnect: vi.fn(),
@@ -66,7 +68,7 @@ let intersectionObserverInstances: Array<{
               time: Date.now(),
             } as IntersectionObserverEntry,
           ],
-          instance as any
+          instance as unknown as IntersectionObserver
         )
       }
     })
@@ -75,7 +77,7 @@ let intersectionObserverInstances: Array<{
   static reset() {
     intersectionObserverInstances = []
   }
-} as any
+} as unknown as MockIntersectionObserverClass
 
 // Mock window.matchMedia
 Object.defineProperty(window, 'matchMedia', {
@@ -99,4 +101,4 @@ const localStorageMock = {
   removeItem: vi.fn(),
   clear: vi.fn(),
 }
-globalThis.localStorage = localStorageMock as any
+globalThis.localStorage = localStorageMock as unknown as Storage

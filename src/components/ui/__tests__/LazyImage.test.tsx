@@ -1,13 +1,12 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { render, screen, waitFor } from '@/test-utils/test-utils'
+import { getMockIntersectionObserver } from '@/test-utils/intersectionObserverMock'
 import { LazyImage } from '../LazyImage'
 
 describe('LazyImage', () => {
   beforeEach(() => {
     // Reset IntersectionObserver instances
-    if (typeof (globalThis.IntersectionObserver as any).reset === 'function') {
-      ;(globalThis.IntersectionObserver as any).reset()
-    }
+    getMockIntersectionObserver().reset()
   })
 
   it('renders placeholder initially', () => {
@@ -22,8 +21,8 @@ describe('LazyImage', () => {
 
     // Trigger intersection to load image
     const container = screen.getByRole('img', { name: /loading image/i }).parentElement
-    if (container && typeof (globalThis.IntersectionObserver as any).triggerIntersection === 'function') {
-      ;(globalThis.IntersectionObserver as any).triggerIntersection(container, true)
+    if (container) {
+      getMockIntersectionObserver().triggerIntersection(container, true)
     }
 
     await waitFor(() => {
@@ -39,8 +38,8 @@ describe('LazyImage', () => {
     expect(container?.className).toContain('custom-class')
 
     // Trigger intersection to load image
-    if (container && typeof (globalThis.IntersectionObserver as any).triggerIntersection === 'function') {
-      ;(globalThis.IntersectionObserver as any).triggerIntersection(container, true)
+    if (container) {
+      getMockIntersectionObserver().triggerIntersection(container, true)
     }
 
     await waitFor(() => {
@@ -67,8 +66,8 @@ describe('LazyImage', () => {
     expect(container?.className).not.toContain('img-class')
 
     // Trigger intersection to load image
-    if (container && typeof (globalThis.IntersectionObserver as any).triggerIntersection === 'function') {
-      ;(globalThis.IntersectionObserver as any).triggerIntersection(container, true)
+    if (container) {
+      getMockIntersectionObserver().triggerIntersection(container, true)
     }
 
     await waitFor(() => {
@@ -88,8 +87,8 @@ describe('LazyImage', () => {
     expect(container?.className).not.toContain('new-class')
 
     // Trigger intersection to load image
-    if (container && typeof (globalThis.IntersectionObserver as any).triggerIntersection === 'function') {
-      ;(globalThis.IntersectionObserver as any).triggerIntersection(container, true)
+    if (container) {
+      getMockIntersectionObserver().triggerIntersection(container, true)
     }
 
     await waitFor(() => {
@@ -106,8 +105,8 @@ describe('LazyImage', () => {
 
     const container = screen.getByRole('img', { name: /loading image/i }).parentElement
     // Trigger intersection to load image
-    if (container && typeof (globalThis.IntersectionObserver as any).triggerIntersection === 'function') {
-      ;(globalThis.IntersectionObserver as any).triggerIntersection(container, true)
+    if (container) {
+      getMockIntersectionObserver().triggerIntersection(container, true)
     }
 
     await waitFor(() => {
