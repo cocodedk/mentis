@@ -97,9 +97,9 @@ describe('structuredData', () => {
       const schema = generateMedicalProcedureSchema(mockTreatment)
 
       expect(schema.cost).toBeTruthy()
-      expect(schema.cost['@type']).toBe('MonetaryAmount')
-      expect(schema.cost.currency).toBe('DKK')
-      expect(schema.cost.value).toBe('1000 kr')
+      expect(schema.cost?.['@type']).toBe('MonetaryAmount')
+      expect(schema.cost?.currency).toBe('DKK')
+      expect(schema.cost?.value).toBe('1000 kr')
     })
 
     it('includes duration when available', () => {
@@ -174,14 +174,14 @@ describe('structuredData', () => {
       const schema = generatePersonSchema(mockStaff)
 
       expect(Array.isArray(schema.speaks)).toBe(true)
-      expect(schema.speaks.length).toBe(2)
+      expect(schema.speaks?.length).toBe(2)
     })
 
     it('includes certifications when available', () => {
       const schema = generatePersonSchema(mockStaff)
 
       expect(Array.isArray(schema.hasCredential)).toBe(true)
-      expect(schema.hasCredential[0].name).toBe('Cert 1')
+      expect(schema.hasCredential?.[0].name).toBe('Cert 1')
     })
 
     it('handles staff without certifications', () => {
@@ -195,7 +195,7 @@ describe('structuredData', () => {
       const schema = generatePersonSchema(mockStaff, 'https://mentis.dk')
 
       expect(schema.worksFor).toBeTruthy()
-      expect(schema.worksFor['@type']).toBe('MedicalOrganization')
+      expect(schema.worksFor?.['@type']).toBe('MedicalOrganization')
     })
   })
 
@@ -382,9 +382,9 @@ describe('structuredData', () => {
       const schema = generateCollectionPageSchema('Test', 'Test', '/test', items)
 
       expect(schema.mainEntity).toBeTruthy()
-      expect(schema.mainEntity['@type']).toBe('ItemList')
-      expect(Array.isArray(schema.mainEntity.itemListElement)).toBe(true)
-      expect(schema.mainEntity.itemListElement.length).toBe(2)
+      expect(schema.mainEntity?.['@type']).toBe('ItemList')
+      expect(Array.isArray(schema.mainEntity?.itemListElement)).toBe(true)
+      expect(schema.mainEntity?.itemListElement.length).toBe(2)
     })
   })
 

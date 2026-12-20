@@ -73,7 +73,9 @@ export function generateMedicalOrganizationSchema() {
 export function generateMedicalProcedureSchema(treatment: Treatment) {
   const baseUrl = getAbsoluteUrl(`/behandlinger/${treatment.slug}`)
 
-  const schema: any = {
+  const { price, duration } = treatment.practicalDetails ?? {}
+
+  return {
     '@context': 'https://schema.org',
     '@type': 'MedicalProcedure',
     name: treatment.title,
@@ -82,32 +84,23 @@ export function generateMedicalProcedureSchema(treatment: Treatment) {
     procedureType: treatment.title,
     preparation: treatment.whoIsItFor.join(' '),
     followup: treatment.howItWorks.join(' '),
+    // Add cost information if available
+    ...(price
+      ? { cost: { '@type': 'MonetaryAmount', currency: 'DKK', value: price } }
+      : {}),
+    // Add duration if available
+    ...(duration ? { duration } : {}),
+    // Add medical code for specific treatments
+    ...(treatment.id === 'tms'
+      ? {
+          code: {
+            '@type': 'MedicalCode',
+            codingSystem: 'ICD-10',
+            code: 'F32-F33', // Depression codes
+          },
+        }
+      : {}),
   }
-
-  // Add cost information if available
-  if (treatment.practicalDetails?.price) {
-    schema.cost = {
-      '@type': 'MonetaryAmount',
-      currency: 'DKK',
-      value: treatment.practicalDetails.price,
-    }
-  }
-
-  // Add duration if available
-  if (treatment.practicalDetails?.duration) {
-    schema.duration = treatment.practicalDetails.duration
-  }
-
-  // Add medical code for specific treatments
-  if (treatment.id === 'tms') {
-    schema.code = {
-      '@type': 'MedicalCode',
-      codingSystem: 'ICD-10',
-      code: 'F32-F33', // Depression codes
-    }
-  }
-
-  return schema
 }
 
 /**
@@ -116,52 +109,49 @@ export function generateMedicalProcedureSchema(treatment: Treatment) {
 export function generatePersonSchema(staff: StaffMember, organizationUrl?: string) {
   const baseUrl = getAbsoluteUrl('/personale')
 
-  const schema: any = {
+  return {
     '@context': 'https://schema.org',
     '@type': 'Person',
     name: staff.name,
     jobTitle: staff.role,
     description: staff.bio,
     url: baseUrl,
+    // Add image if available
+    ...(staff.photo ? { image: getAbsoluteUrl(staff.photo) } : {}),
+    // Add worksFor if organization URL provided
+    ...(organizationUrl
+      ? {
+          worksFor: {
+            '@type': 'MedicalOrganization',
+            name: 'Mentis Neuropsykiatrisk Klinik',
+            url: organizationUrl,
+          },
+        }
+      : {}),
+    // Add knowsAbout (specialisations)
+    ...(staff.specialisations.length > 0
+      ? { knowsAbout: staff.specialisations }
+      : {}),
+    // Add speaks (languages)
+    ...(staff.languages.length > 0
+      ? {
+          speaks: staff.languages.map((lang) => ({
+            '@type': 'Language',
+            name: lang,
+          })),
+        }
+      : {}),
+    // Add credentials (certifications)
+    ...(staff.certifications && staff.certifications.length > 0
+      ? {
+          hasCredential: staff.certifications.map((cert) => ({
+            '@type': 'EducationalOccupationalCredential',
+            credentialCategory: 'Professional Certification',
+            name: cert,
+          })),
+        }
+      : {}),
   }
-
-  // Add image if available
-  if (staff.photo) {
-    schema.image = getAbsoluteUrl(staff.photo)
-  }
-
-  // Add worksFor if organization URL provided
-  if (organizationUrl) {
-    schema.worksFor = {
-      '@type': 'MedicalOrganization',
-      name: 'Mentis Neuropsykiatrisk Klinik',
-      url: organizationUrl,
-    }
-  }
-
-  // Add knowsAbout (specialisations)
-  if (staff.specialisations.length > 0) {
-    schema.knowsAbout = staff.specialisations
-  }
-
-  // Add speaks (languages)
-  if (staff.languages.length > 0) {
-    schema.speaks = staff.languages.map((lang) => ({
-      '@type': 'Language',
-      name: lang,
-    }))
-  }
-
-  // Add credentials (certifications)
-  if (staff.certifications && staff.certifications.length > 0) {
-    schema.hasCredential = staff.certifications.map((cert) => ({
-      '@type': 'EducationalOccupationalCredential',
-      credentialCategory: 'Professional Certification',
-      name: cert,
-    }))
-  }
-
-  return schema
 }
 
 /**
@@ -218,7 +208,7 @@ export function generateArticleSchema(item: PracticalInfoItem) {
 export function generateLocalBusinessSchema(location: Location) {
   const baseUrl = getAbsoluteUrl('/find-os')
 
-  const schema: any = {
+  return {
     '@context': 'https://schema.org',
     '@type': 'MedicalOrganization',
     name: `Mentis Neuropsykiatrisk Klinik - ${location.name}`,
@@ -237,8 +227,6 @@ export function generateLocalBusinessSchema(location: Location) {
       url: getAbsoluteUrl('/'),
     },
   }
-
-  return schema
 }
 
 /**
@@ -298,27 +286,26 @@ export function generateCollectionPageSchema(
   url: string,
   items?: Array<{ name: string; url: string }>
 ) {
-  const schema: any = {
+  return {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     name: title,
     description,
     url: getAbsoluteUrl(url),
+    ...(items && items.length > 0
+      ? {
+          mainEntity: {
+            '@type': 'ItemList',
+            itemListElement: items.map((item, index) => ({
+              '@type': 'ListItem',
+              position: index + 1,
+              name: item.name,
+              url: getAbsoluteUrl(item.url),
+            })),
+          },
+        }
+      : {}),
   }
-
-  if (items && items.length > 0) {
-    schema.mainEntity = {
-      '@type': 'ItemList',
-      itemListElement: items.map((item, index) => ({
-        '@type': 'ListItem',
-        position: index + 1,
-        name: item.name,
-        url: getAbsoluteUrl(item.url),
-      })),
-    }
-  }
-
-  return schema
 }
 
 /**

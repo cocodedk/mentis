@@ -1,13 +1,12 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { renderHook } from '@testing-library/react'
+import { getMockIntersectionObserver } from '@/test-utils/intersectionObserverMock'
 import { useIntersectionObserver } from '../useIntersectionObserver'
 
 describe('useIntersectionObserver', () => {
   beforeEach(() => {
     // Reset IntersectionObserver instances
-    if (typeof (globalThis.IntersectionObserver as any).reset === 'function') {
-      ;(globalThis.IntersectionObserver as any).reset()
-    }
+    getMockIntersectionObserver().reset()
   })
 
   it('returns ref and isIntersecting state', () => {
